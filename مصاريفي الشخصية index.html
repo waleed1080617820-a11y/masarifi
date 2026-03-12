@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>مصاريفي</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080b12;
+    --surface: #0e1420;
+    --card: #131b2e;
+    --card2: #172035;
+    --border: #1e2d4a;
+    --accent: #3b82f6;
+    --accent-glow: rgba(59,130,246,0.18);
+    --green: #22d3a0;
+    --green-glow: rgba(34,211,160,0.15);
+    --red: #f43f6e;
+    --red-glow: rgba(244,63,110,0.15);
+    --orange: #f97316;
+    --orange-glow: rgba(249,115,22,0.15);
+    --purple: #a78bfa;
+    --purple-glow: rgba(167,139,250,0.15);
+    --yellow: #f59e0b;
+    --text: #e2eaf8;
+    --text2: #8a9dc0;
+    --muted: #3a4f72;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { font-family:'Tajawal',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; }
+  body::before {
+    content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background: radial-gradient(ellipse 80% 50% at 20% 10%,rgba(59,130,246,0.07) 0%,transparent 60%),
+                radial-gradient(ellipse 60% 40% at 80% 80%,rgba(34,211,160,0.05) 0%,transparent 60%);
+  }
+  .app { position:relative; z-index:1; max-width:480px; margin:0 auto; padding:0 0 100px; }
+
+  /* HEADER */
+  .header { padding:24px 20px 16px; display:flex; align-items:center; justify-content:space-between; }
+  .header-title { font-size:22px; font-weight:800; letter-spacing:-0.5px; }
+  .header-title span { color:var(--accent); }
+  .month-badge { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:6px 14px; font-size:13px; font-weight:500; color:var(--text2); }
+
+  /* BALANCE CARD */
+  .balance-card { margin:0 16px 20px; background:linear-gradient(135deg,#0f1e3a,#132240,#0e1e38); border:1px solid var(--border); border-radius:24px; padding:28px 24px; position:relative; overflow:hidden; }
+  .balance-card::before { content:''; position:absolute; top:-40px; left:-40px; width:180px; height:180px; background:radial-gradient(circle,rgba(59,130,246,0.12),transparent 70%); border-radius:50%; }
+  .balance-label { font-size:13px; color:var(--text2); font-weight:500; margin-bottom:8px; }
+  .balance-amount { font-size:42px; font-weight:900; letter-spacing:-1px; color:#fff; line-height:1; margin-bottom:4px; }
+  .balance-amount .currency { font-size:20px; font-weight:600; color:var(--text2); margin-right:4px; }
+  .balance-stats { display:flex; gap:20px; margin-top:20px; padding-top:20px; border-top:1px solid var(--border); }
+  .balance-stat { flex:1; }
+  .stat-label { font-size:11px; color:var(--text2); margin-bottom:4px; display:flex; align-items:center; gap:4px; }
+  .stat-dot { width:6px; height:6px; border-radius:50%; }
+  .stat-dot.green { background:var(--green); } .stat-dot.red { background:var(--red); }
+  .stat-value { font-size:17px; font-weight:700; }
+  .stat-value.green { color:var(--green); } .stat-value.red { color:var(--red); }
+
+  /* BUTTONS */
+  .action-row { display:flex; gap:12px; margin:0 16px 24px; }
+  .action-btn { flex:1; padding:16px; border:none; border-radius:var(--radius); font-family:'Tajawal',sans-serif; font-size:16px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; transition:all 0.2s; position:relative; overflow:hidden; }
+  .action-btn::after { content:''; position:absolute; inset:0; background:rgba(255,255,255,0.08); opacity:0; transition:opacity 0.2s; }
+  .action-btn:active::after { opacity:1; }
+  .btn-deposit { background:linear-gradient(135deg,#166534,#15803d); color:#fff; box-shadow:0 4px 20px rgba(34,211,160,0.2); }
+  .btn-withdraw { background:linear-gradient(135deg,#7f1d1d,#b91c1c); color:#fff; box-shadow:0 4px 20px rgba(244,63,110,0.2); }
+  .btn-took { background:linear-gradient(135deg,#7c2d12,#c2410c); color:#fff; box-shadow:0 4px 20px rgba(249,115,22,0.2); }
+  .btn-gave { background:linear-gradient(135deg,#4c1d95,#7c3aed); color:#fff; box-shadow:0 4px 20px rgba(167,139,250,0.2); }
+
+  /* SECTION */
+  .section-title { font-size:13px; font-weight:700; color:var(--text2); text-transform:uppercase; letter-spacing:1px; margin:0 20px 12px; }
+
+  /* SOURCES */
+  .sources-container { margin:0 16px 24px; }
+  .source-item { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; }
+  .source-info { flex:1; }
+  .source-name { font-size:15px; font-weight:700; margin-bottom:2px; }
+  .source-total { font-size:12px; color:var(--text2); }
+  .source-balance { font-size:18px; font-weight:800; color:var(--green); }
+  .source-actions { display:flex; gap:6px; margin-right:12px; }
+  .src-btn { width:30px; height:30px; border:1px solid var(--border); background:var(--surface); border-radius:8px; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:14px; transition:all 0.15s; color:var(--text2); }
+
+  /* EMPTY */
+  .empty-state { text-align:center; padding:30px; color:var(--muted); font-size:14px; background:var(--card); border:1px dashed var(--border); border-radius:var(--radius); }
+  .empty-icon { font-size:32px; margin-bottom:8px; }
+
+  /* TRANSACTIONS */
+  .transactions-container { margin:0 16px 24px; }
+  .tx-item { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:14px 16px; margin-bottom:8px; display:flex; align-items:center; gap:12px; animation:slideIn 0.3s ease; }
+  @keyframes slideIn { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
+  .tx-icon { width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+  .tx-icon.deposit { background:var(--green-glow); }
+  .tx-icon.withdraw { background:var(--red-glow); }
+  .tx-icon.took { background:var(--orange-glow); }
+  .tx-icon.gave { background:var(--purple-glow); }
+  .tx-info { flex:1; min-width:0; }
+  .tx-desc { font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tx-meta { font-size:11px; color:var(--text2); margin-top:2px; }
+  .tx-amount { font-size:16px; font-weight:800; flex-shrink:0; }
+  .tx-amount.deposit { color:var(--green); } .tx-amount.withdraw { color:var(--red); }
+  .tx-amount.took { color:var(--orange); } .tx-amount.gave { color:var(--purple); }
+  .tx-delete { width:26px; height:26px; border:none; background:none; cursor:pointer; color:var(--muted); font-size:16px; border-radius:6px; transition:all 0.15s; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+
+  /* DEBT CARDS */
+  .debt-card {
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:16px;
+    margin-bottom:10px;
+    cursor:pointer;
+    transition:border-color 0.2s;
+    position:relative;
+    overflow:hidden;
+  }
+  .debt-card:hover { border-color:var(--accent); }
+  .debt-card.settled { opacity:0.6; }
+  .debt-card-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .debt-name { font-size:16px; font-weight:800; }
+  .debt-badge { font-size:11px; font-weight:700; padding:3px 10px; border-radius:20px; }
+  .debt-badge.took { background:var(--orange-glow); color:var(--orange); border:1px solid var(--orange); }
+  .debt-badge.gave { background:var(--purple-glow); color:var(--purple); border:1px solid var(--purple); }
+  .debt-badge.settled-badge { background:var(--green-glow); color:var(--green); border:1px solid var(--green); }
+  .debt-reason { font-size:12px; color:var(--text2); margin-bottom:10px; }
+  .debt-progress-bg { height:6px; background:var(--surface); border-radius:3px; margin-bottom:8px; overflow:hidden; }
+  .debt-progress-fill { height:100%; border-radius:3px; transition:width 0.4s; }
+  .debt-progress-fill.took { background:var(--orange); }
+  .debt-progress-fill.gave { background:var(--purple); }
+  .debt-numbers { display:flex; justify-content:space-between; font-size:12px; }
+  .debt-total-amt { color:var(--text2); }
+  .debt-remaining { font-weight:700; }
+  .debt-remaining.took { color:var(--orange); }
+  .debt-remaining.gave { color:var(--purple); }
+  .debt-remaining.done { color:var(--green); }
+  .debt-date { font-size:11px; color:var(--muted); margin-top:6px; }
+
+  /* DEBT SUMMARY CARD */
+  .debt-summary-card {
+    margin:0 16px 20px;
+    border-radius:24px;
+    padding:20px 24px;
+    border:1px solid var(--border);
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+  }
+  .debt-sum-item { }
+  .debt-sum-label { font-size:12px; color:var(--text2); margin-bottom:4px; }
+  .debt-sum-val { font-size:20px; font-weight:800; }
+  .debt-sum-val.orange { color:var(--orange); }
+  .debt-sum-val.purple { color:var(--purple); }
+
+  /* REPORT */
+  .report-container { margin:0 16px 24px; }
+  .report-summary { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+  .report-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:16px; }
+  .report-card-label { font-size:12px; color:var(--text2); margin-bottom:6px; }
+  .report-card-value { font-size:20px; font-weight:800; }
+  .report-card-value.green { color:var(--green); } .report-card-value.red { color:var(--red); }
+  .report-card-value.blue { color:var(--accent); } .report-card-value.orange { color:var(--orange); }
+  .report-card-value.purple { color:var(--purple); }
+
+  /* RESET */
+  .reset-section { margin:0 16px 24px; background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:20px; }
+  .reset-title { font-size:15px; font-weight:700; margin-bottom:6px; }
+  .reset-desc { font-size:13px; color:var(--text2); margin-bottom:16px; line-height:1.6; }
+  .reset-btn { width:100%; padding:14px; border:1px solid var(--border); background:var(--surface); border-radius:var(--radius-sm); font-family:'Tajawal',sans-serif; font-size:15px; font-weight:700; color:var(--yellow); cursor:pointer; transition:all 0.2s; }
+
+  /* ARCHIVE */
+  .archive-item { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:14px 16px; margin-bottom:8px; cursor:pointer; }
+  .archive-month { font-size:14px; font-weight:700; margin-bottom:4px; }
+  .archive-stats { display:flex; gap:16px; font-size:12px; color:var(--text2); flex-wrap:wrap; }
+
+  /* BOTTOM NAV */
+  .bottom-nav { position:fixed; bottom:0; left:0; right:0; background:rgba(8,11,18,0.95); backdrop-filter:blur(20px); border-top:1px solid var(--border); display:flex; padding:8px 0 max(8px,env(safe-area-inset-bottom)); z-index:100; max-width:480px; margin:0 auto; }
+  .nav-item { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; padding:6px; background:none; border:none; cursor:pointer; color:var(--muted); font-family:'Tajawal',sans-serif; font-size:11px; font-weight:600; transition:color 0.2s; border-radius:8px; }
+  .nav-item.active { color:var(--accent); }
+  .nav-item .nav-icon { font-size:22px; line-height:1; }
+
+  /* MODAL */
+  .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.7); backdrop-filter:blur(4px); z-index:200; display:flex; align-items:flex-end; justify-content:center; opacity:0; pointer-events:none; transition:opacity 0.25s; }
+  .modal-overlay.open { opacity:1; pointer-events:all; }
+  .modal { background:var(--card); border:1px solid var(--border); border-radius:28px 28px 0 0; padding:24px 20px max(24px,env(safe-area-inset-bottom)); width:100%; max-width:480px; transform:translateY(100%); transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1); }
+  .modal-overlay.open .modal { transform:translateY(0); }
+  .modal-scroll { max-height:78vh; overflow-y:auto; }
+  .modal-handle { width:40px; height:4px; background:var(--border); border-radius:2px; margin:0 auto 20px; }
+  .modal-title { font-size:18px; font-weight:800; margin-bottom:20px; text-align:center; }
+  .modal-input { width:100%; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px 16px; font-family:'Tajawal',sans-serif; font-size:16px; color:var(--text); margin-bottom:12px; outline:none; transition:border-color 0.2s; -webkit-appearance:none; }
+  .modal-input:focus { border-color:var(--accent); }
+  .modal-input::placeholder { color:var(--muted); }
+  .modal-label { font-size:13px; color:var(--text2); margin-bottom:8px; font-weight:600; }
+  .modal-confirm { width:100%; padding:16px; border:none; border-radius:var(--radius-sm); font-family:'Tajawal',sans-serif; font-size:17px; font-weight:800; cursor:pointer; margin-top:8px; transition:all 0.2s; }
+  .modal-confirm.green { background:linear-gradient(135deg,#166534,#15803d); color:#fff; }
+  .modal-confirm.red { background:linear-gradient(135deg,#7f1d1d,#b91c1c); color:#fff; }
+  .modal-confirm.orange { background:linear-gradient(135deg,#7c2d12,#c2410c); color:#fff; }
+  .modal-confirm.purple { background:linear-gradient(135deg,#4c1d95,#7c3aed); color:#fff; }
+  .modal-cancel { width:100%; padding:13px; border:1px solid var(--border); background:none; border-radius:var(--radius-sm); font-family:'Tajawal',sans-serif; font-size:15px; font-weight:600; color:var(--text2); cursor:pointer; margin-top:8px; }
+  .sources-select { display:flex; flex-direction:column; gap:8px; margin-bottom:12px; max-height:180px; overflow-y:auto; }
+  .source-option { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px 16px; cursor:pointer; transition:all 0.15s; display:flex; align-items:center; justify-content:space-between; }
+  .source-option.selected { border-color:var(--accent); background:var(--accent-glow); }
+  .source-option-name { font-size:14px; font-weight:600; }
+  .source-option-balance { font-size:13px; color:var(--green); font-weight:700; }
+  .step-indicator { display:flex; justify-content:center; gap:6px; margin-bottom:16px; }
+  .step-dot { width:8px; height:8px; border-radius:50%; background:var(--border); transition:background 0.2s; }
+  .step-dot.active { background:var(--accent); }
+  .amount-display { text-align:center; font-size:36px; font-weight:900; color:#fff; margin:8px 0 16px; letter-spacing:-1px; }
+  .amount-display .cur { font-size:16px; color:var(--text2); margin-left:4px; }
+  .error-msg { color:var(--red); font-size:13px; text-align:center; margin-bottom:8px; min-height:18px; }
+  .period-filter { display:flex; gap:8px; margin:0 16px 16px; overflow-x:auto; padding-bottom:4px; }
+  .period-btn { padding:6px 16px; border-radius:20px; border:1px solid var(--border); background:var(--surface); color:var(--text2); font-family:'Tajawal',sans-serif; font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap; transition:all 0.2s; flex-shrink:0; }
+  .period-btn.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .no-data { text-align:center; padding:30px; color:var(--muted); font-size:14px; }
+
+  /* PARTIAL PAYMENT */
+  .partial-row { display:flex; gap:8px; margin-bottom:12px; }
+  .partial-row .modal-input { margin-bottom:0; flex:1; }
+  .partial-btn { padding:0 16px; border:none; border-radius:var(--radius-sm); background:linear-gradient(135deg,#166534,#15803d); color:#fff; font-family:'Tajawal',sans-serif; font-size:14px; font-weight:700; cursor:pointer; flex-shrink:0; }
+
+  .settle-history { margin-top:12px; }
+  .settle-history-title { font-size:12px; color:var(--text2); font-weight:600; margin-bottom:8px; }
+  .settle-item { display:flex; justify-content:space-between; align-items:center; padding:8px 12px; background:var(--surface); border-radius:8px; margin-bottom:6px; font-size:13px; }
+  .settle-item-amount { color:var(--green); font-weight:700; }
+  .settle-item-del { background:none; border:none; color:var(--muted); cursor:pointer; font-size:14px; }
+
+  .tabs-mini { display:flex; gap:8px; margin:0 16px 16px; }
+  .tab-mini { flex:1; padding:9px; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--surface); color:var(--text2); font-family:'Tajawal',sans-serif; font-size:13px; font-weight:700; cursor:pointer; text-align:center; transition:all 0.2s; }
+  .tab-mini.active-orange { background:var(--orange-glow); border-color:var(--orange); color:var(--orange); }
+  .tab-mini.active-purple { background:var(--purple-glow); border-color:var(--purple); color:var(--purple); }
+
+  /* CUSTOM CONFIRM */
+  .confirm-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.85); backdrop-filter:blur(6px); z-index:9999; display:flex; align-items:center; justify-content:center; padding:20px; opacity:0; pointer-events:none; transition:opacity 0.2s; }
+  .confirm-overlay.open { opacity:1; pointer-events:all; }
+  .confirm-box { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:24px 20px; width:100%; max-width:320px; text-align:center; transform:scale(0.92); transition:transform 0.2s; }
+  .confirm-overlay.open .confirm-box { transform:scale(1); }
+  .confirm-icon { font-size:36px; margin-bottom:12px; }
+  .confirm-msg { font-size:15px; font-weight:600; line-height:1.6; margin-bottom:20px; color:var(--text); }
+  .confirm-btns { display:flex; gap:10px; }
+  .confirm-yes { flex:1; padding:13px; border:none; border-radius:var(--radius-sm); background:linear-gradient(135deg,#7f1d1d,#b91c1c); color:#fff; font-family:'Tajawal',sans-serif; font-size:15px; font-weight:700; cursor:pointer; }
+  .confirm-no { flex:1; padding:13px; border:1px solid var(--border); background:var(--surface); border-radius:var(--radius-sm); color:var(--text2); font-family:'Tajawal',sans-serif; font-size:15px; font-weight:600; cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="header-title">💰 <span>مصاريفي</span></div>
+    <div class="month-badge" id="currentMonthBadge"></div>
+  </div>
+
+  <!-- ========== HOME PAGE ========== -->
+  <div id="page-home">
+    <div class="balance-card">
+      <div class="balance-label">إجمالي الرصيد</div>
+      <div class="balance-amount"><span class="currency">ر.س</span><span id="totalBalance">0</span></div>
+      <div class="balance-stats">
+        <div class="balance-stat">
+          <div class="stat-label"><span class="stat-dot green"></span>إجمالي الإيداع</div>
+          <div class="stat-value green" id="totalDeposits">0</div>
+        </div>
+        <div class="balance-stat">
+          <div class="stat-label"><span class="stat-dot red"></span>إجمالي السحب</div>
+          <div class="stat-value red" id="totalWithdraws">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="action-row">
+      <button class="action-btn btn-deposit" onclick="openDepositModal()">＋ إيداع</button>
+      <button class="action-btn btn-withdraw" onclick="openWithdrawModal()">− سحب</button>
+    </div>
+    <div class="section-title">مصادر الإيداع</div>
+    <div class="sources-container" id="sourcesContainer"></div>
+    <div class="section-title">آخر العمليات</div>
+    <div class="transactions-container" id="recentTransactions"></div>
+  </div>
+
+  <!-- ========== DEBTS PAGE ========== -->
+  <div id="page-debts" style="display:none;">
+    <div class="debt-summary-card" style="background:linear-gradient(135deg,#1a0f00,#1e1400);">
+      <div class="debt-sum-item">
+        <div class="debt-sum-label">🔴 عليّ (أخذت)</div>
+        <div class="debt-sum-val orange" id="debtTookTotal">0</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px;">باقي غير مسدد</div>
+      </div>
+      <div class="debt-sum-item">
+        <div class="debt-sum-label">🟣 ليّ (أعطيت)</div>
+        <div class="debt-sum-val purple" id="debtGaveTotal">0</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px;">باقي غير مستلم</div>
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button class="action-btn btn-took" onclick="openDebtModal('took')">📥 أخذت من</button>
+      <button class="action-btn btn-gave" onclick="openDebtModal('gave')">📤 أعطيت</button>
+    </div>
+
+    <div class="tabs-mini">
+      <button class="tab-mini active-orange" id="dtab-all" onclick="setDebtTab('all',this)">الكل</button>
+      <button class="tab-mini" id="dtab-took" onclick="setDebtTab('took',this)" style="color:var(--text2)">عليّ</button>
+      <button class="tab-mini" id="dtab-gave" onclick="setDebtTab('gave',this)" style="color:var(--text2)">ليّ</button>
+      <button class="tab-mini" id="dtab-pending" onclick="setDebtTab('pending',this)" style="color:var(--text2)">غير مسددة</button>
+    </div>
+
+    <div style="margin:0 16px 24px;" id="debtsList"></div>
+  </div>
+
+  <!-- ========== REPORTS PAGE ========== -->
+  <div id="page-reports" style="display:none;">
+    <div class="period-filter">
+      <button class="period-btn active" onclick="setPeriod('day',this)">اليوم</button>
+      <button class="period-btn" onclick="setPeriod('month',this)">هذا الشهر</button>
+      <button class="period-btn" onclick="setPeriod('year',this)">هذا العام</button>
+    </div>
+
+    <div style="margin:0 16px 8px;font-size:14px;font-weight:700;color:var(--text2);">📊 المصاريف</div>
+    <div class="report-container">
+      <div class="report-summary">
+        <div class="report-card"><div class="report-card-label">إجمالي الإيداع</div><div class="report-card-value green" id="rDeposit">0</div></div>
+        <div class="report-card"><div class="report-card-label">إجمالي السحب</div><div class="report-card-value red" id="rWithdraw">0</div></div>
+        <div class="report-card"><div class="report-card-label">عدد العمليات</div><div class="report-card-value blue" id="rCount">0</div></div>
+        <div class="report-card"><div class="report-card-label">صافي الفترة</div><div class="report-card-value" id="rNet" style="color:#fff">0</div></div>
+      </div>
+      <div class="section-title">تفاصيل العمليات</div>
+      <div class="transactions-container" id="reportTransactions"></div>
+    </div>
+
+    <div style="margin:0 16px 8px;font-size:14px;font-weight:700;color:var(--text2);">🤝 المديونيات الشهرية</div>
+    <div class="report-container">
+      <div class="report-summary">
+        <div class="report-card"><div class="report-card-label">أخذت هذا الشهر</div><div class="report-card-value orange" id="rTook">0</div></div>
+        <div class="report-card"><div class="report-card-label">سددت من اللي عليّ</div><div class="report-card-value green" id="rTookSettled">0</div></div>
+        <div class="report-card"><div class="report-card-label">أعطيت هذا الشهر</div><div class="report-card-value purple" id="rGave">0</div></div>
+        <div class="report-card"><div class="report-card-label">استلمت من اللي ليّ</div><div class="report-card-value green" id="rGaveSettled">0</div></div>
+      </div>
+      <div class="report-card" style="margin-bottom:16px;">
+        <div class="report-card-label">إجمالي الباقي غير مسدد (عليّ)</div>
+        <div class="report-card-value orange" id="rTookRemain">0</div>
+      </div>
+      <div class="report-card" style="margin-bottom:16px;">
+        <div class="report-card-label">إجمالي الباقي غير مستلم (ليّ)</div>
+        <div class="report-card-value purple" id="rGaveRemain">0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ARCHIVE PAGE ========== -->
+  <div id="page-archive" style="display:none;">
+    <div style="padding:0 16px 16px;">
+      <div class="section-title" style="margin:0 0 12px;">الأشهر المحفوظة</div>
+      <div id="archiveList"></div>
+    </div>
+    <div class="reset-section">
+      <div class="reset-title">⚡ بدء شهر جديد</div>
+      <div class="reset-desc">سيتم حفظ بيانات الشهر الحالي (المصاريف والمديونيات) في الأرشيف وتصفير البرنامج.</div>
+      <button class="reset-btn" onclick="confirmReset()">📦 حفظ الشهر الحالي وتصفير</button>
+    </div>
+  </div>
+
+</div><!-- end app -->
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-item active" id="nav-home" onclick="showPage('home')"><span class="nav-icon">🏠</span>الرئيسية</button>
+  <button class="nav-item" id="nav-debts" onclick="showPage('debts')"><span class="nav-icon">🤝</span>المديونيات</button>
+  <button class="nav-item" id="nav-reports" onclick="showPage('reports')"><span class="nav-icon">📊</span>التقارير</button>
+  <button class="nav-item" id="nav-archive" onclick="showPage('archive')"><span class="nav-icon">🗂</span>الأرشيف</button>
+</nav>
+
+<!-- ===== DEPOSIT MODAL ===== -->
+<div class="modal-overlay" id="depositModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="step-indicator"><div class="step-dot active" id="dStep1"></div><div class="step-dot" id="dStep2"></div></div>
+    <div class="modal-title" id="depositTitle">💚 إيداع جديد</div>
+    <div id="dStepAmount">
+      <div class="modal-label">المبلغ (ر.س)</div>
+      <input class="modal-input" type="number" id="depositAmount" placeholder="0.00" inputmode="decimal">
+      <div class="error-msg" id="depositAmountErr"></div>
+      <button class="modal-confirm green" onclick="depositStep2()">التالي ←</button>
+      <button class="modal-cancel" onclick="closeModal('depositModal')">إلغاء</button>
+    </div>
+    <div id="dStepName" style="display:none;">
+      <div class="amount-display"><span id="dAmountShow">0</span><span class="cur">ر.س</span></div>
+      <div class="modal-label">اسم المصدر (مثال: راتب، مكافأة...)</div>
+      <input class="modal-input" type="text" id="depositName" placeholder="اكتب اسم المصدر">
+      <div class="error-msg" id="depositNameErr"></div>
+      <button class="modal-confirm green" onclick="confirmDeposit()">✓ تأكيد الإيداع</button>
+      <button class="modal-cancel" onclick="depositBack()">← رجوع</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== WITHDRAW MODAL ===== -->
+<div class="modal-overlay" id="withdrawModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="step-indicator"><div class="step-dot active" id="wStep1"></div><div class="step-dot" id="wStep2"></div><div class="step-dot" id="wStep3"></div></div>
+    <div class="modal-title" id="withdrawTitle">🔴 سحب</div>
+    <div id="wStepAmount">
+      <div class="modal-label">المبلغ (ر.س)</div>
+      <input class="modal-input" type="number" id="withdrawAmount" placeholder="0.00" inputmode="decimal">
+      <div class="error-msg" id="withdrawAmountErr"></div>
+      <button class="modal-confirm red" onclick="withdrawStep2()">التالي ←</button>
+      <button class="modal-cancel" onclick="closeModal('withdrawModal')">إلغاء</button>
+    </div>
+    <div id="wStepSource" style="display:none;">
+      <div class="amount-display"><span id="wAmountShow">0</span><span class="cur">ر.س</span></div>
+      <div class="modal-label">اختر المصدر</div>
+      <div class="sources-select" id="wSourcesList"></div>
+      <div class="error-msg" id="withdrawSourceErr"></div>
+      <button class="modal-confirm red" onclick="withdrawStep3()">التالي ←</button>
+      <button class="modal-cancel" onclick="withdrawBack1()">← رجوع</button>
+    </div>
+    <div id="wStepReason" style="display:none;">
+      <div class="amount-display"><span id="wAmountShow2">0</span><span class="cur">ر.س</span></div>
+      <div class="modal-label">سبب السحب</div>
+      <input class="modal-input" type="text" id="withdrawReason" placeholder="مثال: مصروفات، فواتير، أخرى...">
+      <div class="error-msg" id="withdrawReasonErr"></div>
+      <button class="modal-confirm red" onclick="confirmWithdraw()">✓ تأكيد السحب</button>
+      <button class="modal-cancel" onclick="withdrawBack2()">← رجوع</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DEBT ADD MODAL ===== -->
+<div class="modal-overlay" id="debtModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="step-indicator">
+      <div class="step-dot active" id="dbStep1"></div>
+      <div class="step-dot" id="dbStep2"></div>
+      <div class="step-dot" id="dbStep3"></div>
+    </div>
+    <div class="modal-title" id="debtModalTitle">📥 أخذت من</div>
+    <!-- Step 1: amount -->
+    <div id="dbStepAmount">
+      <div class="modal-label">المبلغ (ر.س)</div>
+      <input class="modal-input" type="number" id="debtAmount" placeholder="0.00" inputmode="decimal">
+      <div class="error-msg" id="debtAmountErr"></div>
+      <button class="modal-confirm orange" id="debtNextBtn1" onclick="debtStep2()">التالي ←</button>
+      <button class="modal-cancel" onclick="closeModal('debtModal')">إلغاء</button>
+    </div>
+    <!-- Step 2: name -->
+    <div id="dbStepName" style="display:none;">
+      <div class="amount-display"><span id="dbAmountShow">0</span><span class="cur">ر.س</span></div>
+      <div class="modal-label" id="debtNameLabel">من؟ (اسم الشخص أو أي شيء)</div>
+      <input class="modal-input" type="text" id="debtName" placeholder="مثال: أحمد، المتجر، الشركة...">
+      <div class="error-msg" id="debtNameErr"></div>
+      <button class="modal-confirm orange" id="debtNextBtn2" onclick="debtStep3()">التالي ←</button>
+      <button class="modal-cancel" onclick="debtBack1()">← رجوع</button>
+    </div>
+    <!-- Step 3: reason -->
+    <div id="dbStepReason" style="display:none;">
+      <div class="amount-display"><span id="dbAmountShow2">0</span><span class="cur">ر.س</span></div>
+      <div class="modal-label" id="debtReasonLabel">السبب أو الملاحظة</div>
+      <input class="modal-input" type="text" id="debtReason" placeholder="اكتب السبب أو اتركه فارغاً...">
+      <div class="error-msg" id="debtReasonErr"></div>
+      <button class="modal-confirm orange" id="debtConfirmBtn" onclick="confirmDebt()">✓ تأكيد</button>
+      <button class="modal-cancel" onclick="debtBack2()">← رجوع</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DEBT DETAIL MODAL ===== -->
+<div class="modal-overlay" id="debtDetailModal">
+  <div class="modal modal-scroll">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="debtDetailTitle"></div>
+    <div id="debtDetailContent"></div>
+    <button class="modal-cancel" onclick="closeModal('debtDetailModal')">إغلاق</button>
+  </div>
+</div>
+
+<!-- ===== CUSTOM CONFIRM ===== -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-icon" id="confirmIcon">🗑</div>
+    <div class="confirm-msg" id="confirmMsg">هل أنت متأكد؟</div>
+    <div class="confirm-btns">
+      <button class="confirm-yes" id="confirmYes">حذف</button>
+      <button class="confirm-no" onclick="closeConfirm()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ARCHIVE VIEW MODAL ===== -->
+<div class="modal-overlay" id="archiveViewModal">
+  <div class="modal modal-scroll">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="archiveViewTitle">أرشيف الشهر</div>
+    <div id="archiveViewContent"></div>
+    <button class="modal-cancel" onclick="closeModal('archiveViewModal')">إغلاق</button>
+  </div>
+</div>
+
+<script>
+// ============= STATE =============
+let state = {
+  sources: [],
+  transactions: [],
+  debts: []
+  // debt: {id, type:'took'|'gave', amount, name, reason, date, settled:false, payments:[{id,amount,date}]}
+};
+let wSelectedSourceId = null;
+let currentPeriod = 'day';
+let currentDebtType = 'took'; // for add modal
+let currentDebtTab = 'all';
+
+// ============= STORAGE =============
+function save() { localStorage.setItem('masarifi_v2', JSON.stringify(state)); }
+function load() { try{ const r=localStorage.getItem('masarifi_v2'); if(r) state=JSON.parse(r); if(!state.debts) state.debts=[]; }catch(e){} }
+function loadArchive() { try{ const r=localStorage.getItem('masarifi_archive2'); return r?JSON.parse(r):[]; }catch(e){ return []; } }
+function saveArchive(a) { localStorage.setItem('masarifi_archive2', JSON.stringify(a)); }
+
+// ============= UTILS =============
+function fmt(n) { return Number(n).toLocaleString('ar-SA',{minimumFractionDigits:0,maximumFractionDigits:2}); }
+function nowISO() { return new Date().toISOString(); }
+function fmtDate(iso) { return new Date(iso).toLocaleDateString('ar-SA',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}); }
+function fmtDateShort(iso) { return new Date(iso).toLocaleDateString('ar-SA',{day:'numeric',month:'short',year:'numeric'}); }
+function currentMonthLabel() { return new Date().toLocaleDateString('ar-SA',{month:'long',year:'numeric'}); }
+function inPeriod(iso,p) {
+  const d=new Date(iso), n=new Date();
+  if(p==='day') return d.toDateString()===n.toDateString();
+  if(p==='month') return d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear();
+  if(p==='year') return d.getFullYear()===n.getFullYear();
+  return true;
+}
+function inMonth(iso) { const d=new Date(iso),n=new Date(); return d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear(); }
+function getTotals() {
+  let dep=0,wit=0;
+  state.transactions.forEach(t=>t.type==='deposit'?dep+=t.amount:wit+=t.amount);
+  return {dep,wit,balance:dep-wit};
+}
+function getDebtRemaining(debt) {
+  const paid = debt.payments.reduce((s,p)=>s+p.amount,0);
+  return Math.max(0, debt.amount - paid);
+}
+
+// ============= RENDER =============
+function render() {
+  document.getElementById('currentMonthBadge').textContent = currentMonthLabel();
+  const {dep,wit,balance} = getTotals();
+  document.getElementById('totalBalance').textContent = fmt(balance);
+  document.getElementById('totalDeposits').textContent = fmt(dep);
+  document.getElementById('totalWithdraws').textContent = fmt(wit);
+
+  // Sources
+  const sc = document.getElementById('sourcesContainer');
+  sc.innerHTML = state.sources.length===0
+    ? `<div class="empty-state"><div class="empty-icon">💳</div>لا يوجد مصادر بعد<br>ابدأ بإضافة إيداع</div>`
+    : state.sources.map(s=>`<div class="source-item">
+        <div class="source-info"><div class="source-name">${s.name}</div><div class="source-total">إجمالي الإيداع: ${fmt(s.totalDeposited)} ر.س</div></div>
+        <div class="source-actions"><button class="src-btn" data-srcid="${s.id}" onclick="deleteSource(this.dataset.srcid)">🗑</button></div>
+        <div class="source-balance">${fmt(s.balance)}<small style="font-size:11px;color:var(--text2)"> ر.س</small></div>
+      </div>`).join('');
+
+  // Recent tx
+  const recent = [...state.transactions].reverse().slice(0,10);
+  const rt = document.getElementById('recentTransactions');
+  rt.innerHTML = recent.length===0
+    ? `<div class="empty-state"><div class="empty-icon">📋</div>لا توجد عمليات بعد</div>`
+    : recent.map(txHTML).join('');
+
+  renderDebts();
+  renderReport();
+  renderArchive();
+}
+
+function txHTML(t) {
+  const isD=t.type==='deposit';
+  const desc=isD?`إيداع: ${t.sourceName}`:`${t.reason} ← ${t.sourceName}`;
+  return `<div class="tx-item">
+    <div class="tx-icon ${t.type}">${isD?'📥':'📤'}</div>
+    <div class="tx-info"><div class="tx-desc">${desc}</div><div class="tx-meta">${fmtDate(t.date)}</div></div>
+    <div class="tx-amount ${t.type}">${isD?'+':'-'}${fmt(t.amount)}</div>
+    <button class="tx-delete" data-txid="${t.id}" onclick="deleteTransaction(this.dataset.txid)">✕</button>
+  </div>`;
+}
+
+// ============= DEBTS RENDER =============
+function renderDebts() {
+  // Summary totals (remaining only)
+  let tookRem=0, gaveRem=0;
+  state.debts.forEach(d=>{
+    const rem=getDebtRemaining(d);
+    if(d.type==='took') tookRem+=rem;
+    else gaveRem+=rem;
+  });
+  document.getElementById('debtTookTotal').textContent = fmt(tookRem)+' ر.س';
+  document.getElementById('debtGaveTotal').textContent = fmt(gaveRem)+' ر.س';
+
+  let filtered = [...state.debts];
+  if(currentDebtTab==='took') filtered=filtered.filter(d=>d.type==='took');
+  else if(currentDebtTab==='gave') filtered=filtered.filter(d=>d.type==='gave');
+  else if(currentDebtTab==='pending') filtered=filtered.filter(d=>!d.settled);
+
+  filtered.sort((a,b)=>new Date(b.date)-new Date(a.date));
+
+  const list=document.getElementById('debtsList');
+  if(filtered.length===0){
+    list.innerHTML=`<div class="empty-state"><div class="empty-icon">🤝</div>لا توجد مديونيات في هذا القسم</div>`;
+    return;
+  }
+  list.innerHTML=filtered.map(d=>debtCardHTML(d)).join('');
+}
+
+function debtCardHTML(d) {
+  const rem = getDebtRemaining(d);
+  const paid = d.payments.reduce((s,p)=>s+p.amount,0);
+  const pct = d.amount>0 ? Math.min(100,(paid/d.amount)*100) : 0;
+  const isSettled = rem<=0;
+  const typeLabel = d.type==='took'?'عليّ':'ليّ';
+  const badgeClass = isSettled?'settled-badge':d.type;
+  const badgeText = isSettled?'✅ مسدد':typeLabel;
+  return `<div class="debt-card${isSettled?' settled':''}" data-debtid="${d.id}" onclick="openDebtDetail(this.dataset.debtid)">
+    <div class="debt-card-header">
+      <div class="debt-name">${d.name}</div>
+      <span class="debt-badge ${badgeClass}">${badgeText}</span>
+    </div>
+    ${d.reason?`<div class="debt-reason">${d.reason}</div>`:''}
+    <div class="debt-progress-bg"><div class="debt-progress-fill ${d.type}" style="width:${pct}%"></div></div>
+    <div class="debt-numbers">
+      <div class="debt-total-amt">الإجمالي: ${fmt(d.amount)} ر.س</div>
+      <div class="debt-remaining ${isSettled?'done':d.type}">${isSettled?'مسدد بالكامل':'باقي: '+fmt(rem)+' ر.س'}</div>
+    </div>
+    <div class="debt-date">${fmtDateShort(d.date)}</div>
+  </div>`;
+}
+
+function setDebtTab(tab, btn) {
+  currentDebtTab=tab;
+  document.querySelectorAll('.tab-mini').forEach(b=>{ b.classList.remove('active-orange','active-purple'); b.style.color='var(--text2)'; });
+  btn.classList.add('active-orange');
+  btn.style.color='';
+  renderDebts();
+}
+
+// ============= DEBT DETAIL =============
+function openDebtDetail(id) {
+  const d = state.debts.find(x=>x.id===id);
+  if(!d) return;
+  const rem = getDebtRemaining(d);
+  const isSettled = rem<=0;
+  const colorVar = d.type==='took'?'var(--orange)':'var(--purple)';
+  const typeLabel = d.type==='took'?'أخذت من':'أعطيت';
+
+  document.getElementById('debtDetailTitle').textContent = (d.type==='took'?'📥 ':'📤 ')+d.name;
+  document.getElementById('debtDetailContent').innerHTML = `
+    <div style="background:var(--surface);border-radius:var(--radius);padding:16px;margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+        <span style="color:var(--text2);font-size:13px;">النوع</span>
+        <span style="font-weight:700;color:${colorVar}">${typeLabel}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+        <span style="color:var(--text2);font-size:13px;">المبلغ الإجمالي</span>
+        <span style="font-weight:800;font-size:16px;">${fmt(d.amount)} ر.س</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+        <span style="color:var(--text2);font-size:13px;">المسدد</span>
+        <span style="font-weight:700;color:var(--green);">${fmt(d.payments.reduce((s,p)=>s+p.amount,0))} ر.س</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+        <span style="color:var(--text2);font-size:13px;">الباقي</span>
+        <span style="font-weight:800;color:${isSettled?'var(--green)':colorVar};">${isSettled?'مسدد بالكامل ✅':fmt(rem)+' ر.س'}</span>
+      </div>
+      ${d.reason?`<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:13px;color:var(--text2);">📝 ${d.reason}</div>`:''}
+      <div style="margin-top:8px;font-size:12px;color:var(--muted);">${fmtDate(d.date)}</div>
+    </div>
+
+    ${!isSettled?`
+    <div style="margin-bottom:16px;">
+      <div class="modal-label">تسجيل دفعة سداد</div>
+      <div class="partial-row">
+        <input class="modal-input" type="number" id="partialAmt_${id}" placeholder="المبلغ" inputmode="decimal" max="${rem}">
+        <button class="partial-btn" onclick="addPayment('${id}')">سدّد ✓</button>
+      </div>
+      <div class="error-msg" id="partialErr_${id}"></div>
+    </div>`:''}
+
+    ${d.payments.length>0?`
+    <div class="settle-history">
+      <div class="settle-history-title">سجل السداد</div>
+      ${d.payments.map(p=>`<div class="settle-item">
+        <div>
+          <div style="font-weight:600;">${fmt(p.amount)} ر.س</div>
+          <div style="font-size:11px;color:var(--muted);">${fmtDate(p.date)}</div>
+        </div>
+        <button class="settle-item-del" data-debtid="${id}" data-payid="${p.id}" onclick="deletePayment(this.dataset.debtid,this.dataset.payid)">✕</button>
+      </div>`).join('')}
+    </div>`:''}
+
+    <div style="margin-top:16px;display:flex;gap:8px;">
+      <button style="flex:1;padding:12px;border:1px solid var(--red);background:var(--red-glow);border-radius:var(--radius-sm);color:var(--red);font-family:'Tajawal',sans-serif;font-size:14px;font-weight:700;cursor:pointer;" data-debtid="${id}" onclick="deleteDebt(this.dataset.debtid)">🗑 حذف</button>
+    </div>
+  `;
+  openModal('debtDetailModal');
+}
+
+function addPayment(debtId) {
+  const input = document.getElementById('partialAmt_'+debtId);
+  const errEl = document.getElementById('partialErr_'+debtId);
+  const d = state.debts.find(x=>x.id===debtId);
+  if(!d){ return; }
+  const rem = getDebtRemaining(d);
+  const val = parseFloat(input.value);
+  if(!val||val<=0){ errEl.textContent='أدخل مبلغاً صحيحاً'; return; }
+  if(val>rem){ errEl.textContent=`الباقي فقط ${fmt(rem)} ر.س`; return; }
+  d.payments.push({id:Date.now()+''+Math.random(), amount:val, date:nowISO()});
+  d.settled = getDebtRemaining(d)<=0;
+  save();
+  renderDebts();
+  openDebtDetail(debtId); // refresh detail
+}
+
+function deletePayment(debtId, payId) {
+  showConfirm('هل تريد حذف هذه الدفعة؟', '🗑', 'حذف', ()=>{
+    const d = state.debts.find(x=>x.id===debtId);
+    if(!d) return;
+    d.payments = d.payments.filter(p=>p.id!==payId);
+    d.settled = getDebtRemaining(d)<=0;
+    save(); renderDebts();
+    openDebtDetail(debtId);
+  });
+}
+
+function deleteDebt(id) {
+  showConfirm('هل تريد حذف هذه المديونية؟', '🗑', 'حذف', ()=>{
+    state.debts = state.debts.filter(d=>d.id!==id);
+    save(); renderDebts();
+    closeModal('debtDetailModal');
+  });
+}
+
+// ============= DEBT ADD MODAL =============
+function openDebtModal(type) {
+  currentDebtType = type;
+  const isTook = type==='took';
+  document.getElementById('debtModalTitle').textContent = isTook?'📥 أخذت من':'📤 أعطيت';
+  document.getElementById('debtNameLabel').textContent = isTook?'من؟ (اسم الشخص أو أي شيء)':'لمن؟ (اسم الشخص أو أي شيء)';
+  document.getElementById('debtReasonLabel').textContent = isTook?'السبب أو الملاحظة':'السبب أو الملاحظة';
+  const color = isTook?'orange':'purple';
+  document.getElementById('debtNextBtn1').className='modal-confirm '+color;
+  document.getElementById('debtNextBtn2').className='modal-confirm '+color;
+  document.getElementById('debtConfirmBtn').className='modal-confirm '+color;
+  document.getElementById('debtAmount').value='';
+  document.getElementById('debtName').value='';
+  document.getElementById('debtReason').value='';
+  document.getElementById('debtAmountErr').textContent='';
+  document.getElementById('debtNameErr').textContent='';
+  document.getElementById('dbStepAmount').style.display='block';
+  document.getElementById('dbStepName').style.display='none';
+  document.getElementById('dbStepReason').style.display='none';
+  ['dbStep1','dbStep2','dbStep3'].forEach((id,i)=>document.getElementById(id).classList.toggle('active',i===0));
+  openModal('debtModal');
+  setTimeout(()=>document.getElementById('debtAmount').focus(),300);
+}
+
+function debtStep2() {
+  const val=parseFloat(document.getElementById('debtAmount').value);
+  if(!val||val<=0){ document.getElementById('debtAmountErr').textContent='يرجى إدخال مبلغ صحيح'; return; }
+  document.getElementById('dbAmountShow').textContent=fmt(val);
+  document.getElementById('dbAmountShow2').textContent=fmt(val);
+  document.getElementById('dbStepAmount').style.display='none';
+  document.getElementById('dbStepName').style.display='block';
+  document.getElementById('dbStep2').classList.add('active');
+  setTimeout(()=>document.getElementById('debtName').focus(),100);
+}
+function debtBack1() {
+  document.getElementById('dbStepAmount').style.display='block';
+  document.getElementById('dbStepName').style.display='none';
+  document.getElementById('dbStep2').classList.remove('active');
+}
+function debtStep3() {
+  const name=document.getElementById('debtName').value.trim();
+  if(!name){ document.getElementById('debtNameErr').textContent='يرجى إدخال اسم'; return; }
+  document.getElementById('dbStepName').style.display='none';
+  document.getElementById('dbStepReason').style.display='block';
+  document.getElementById('dbStep3').classList.add('active');
+  setTimeout(()=>document.getElementById('debtReason').focus(),100);
+}
+function debtBack2() {
+  document.getElementById('dbStepName').style.display='block';
+  document.getElementById('dbStepReason').style.display='none';
+  document.getElementById('dbStep3').classList.remove('active');
+}
+function confirmDebt() {
+  const amount=parseFloat(document.getElementById('debtAmount').value);
+  const name=document.getElementById('debtName').value.trim();
+  const reason=document.getElementById('debtReason').value.trim();
+  state.debts.push({id:Date.now()+''+Math.random(), type:currentDebtType, amount, name, reason, date:nowISO(), settled:false, payments:[]});
+  save(); renderDebts(); closeModal('debtModal');
+}
+
+// ============= REPORT =============
+function renderReport() {
+  const filtered = state.transactions.filter(t=>inPeriod(t.date,currentPeriod));
+  let dep=0,wit=0;
+  filtered.forEach(t=>t.type==='deposit'?dep+=t.amount:wit+=t.amount);
+  const net=dep-wit;
+  document.getElementById('rDeposit').textContent=fmt(dep);
+  document.getElementById('rWithdraw').textContent=fmt(wit);
+  document.getElementById('rCount').textContent=filtered.length;
+  const ne=document.getElementById('rNet');
+  ne.textContent=fmt(net); ne.style.color=net>=0?'var(--green)':'var(--red)';
+  const rt=document.getElementById('reportTransactions');
+  rt.innerHTML=filtered.length===0?`<div class="no-data">لا توجد عمليات في هذه الفترة</div>`:[...filtered].reverse().map(txHTML).join('');
+
+  // Debts monthly report
+  let tookTotal=0, tookSettled=0, gaveTotal=0, gaveSettled=0;
+  state.debts.forEach(d=>{
+    if(inMonth(d.date)){
+      if(d.type==='took') tookTotal+=d.amount;
+      else gaveTotal+=d.amount;
+    }
+    // payments this month
+    d.payments.forEach(p=>{
+      if(inMonth(p.date)){
+        if(d.type==='took') tookSettled+=p.amount;
+        else gaveSettled+=p.amount;
+      }
+    });
+  });
+  let tookRem=0, gaveRem=0;
+  state.debts.forEach(d=>{ const r=getDebtRemaining(d); if(d.type==='took') tookRem+=r; else gaveRem+=r; });
+  document.getElementById('rTook').textContent=fmt(tookTotal)+' ر.س';
+  document.getElementById('rTookSettled').textContent=fmt(tookSettled)+' ر.س';
+  document.getElementById('rGave').textContent=fmt(gaveTotal)+' ر.س';
+  document.getElementById('rGaveSettled').textContent=fmt(gaveSettled)+' ر.س';
+  document.getElementById('rTookRemain').textContent=fmt(tookRem)+' ر.س';
+  document.getElementById('rGaveRemain').textContent=fmt(gaveRem)+' ر.س';
+}
+
+// ============= ARCHIVE =============
+function renderArchive() {
+  const archive=loadArchive();
+  const list=document.getElementById('archiveList');
+  if(archive.length===0){ list.innerHTML=`<div class="empty-state"><div class="empty-icon">🗂</div>لا يوجد أشهر محفوظة بعد</div>`; return; }
+  list.innerHTML=[...archive].reverse().map((a,i)=>{
+    const realIdx = archive.length-1-i;
+    let dep=0,wit=0;
+    a.transactions.forEach(t=>t.type==='deposit'?dep+=t.amount:wit+=t.amount);
+    let tookRem=0,gaveRem=0;
+    (a.debts||[]).forEach(d=>{ const r=getDebtRemainingStatic(d); if(d.type==='took') tookRem+=r; else gaveRem+=r; });
+    return `<div class="archive-item" style="position:relative;" data-archidx="${realIdx}" onclick="viewArchive(${realIdx})">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+        <div class="archive-month">📅 ${a.label}</div>
+        <button style="background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer;padding:2px 6px;" data-archidx="${realIdx}" onclick="event.stopPropagation();deleteArchive(this.dataset.archidx)">🗑</button>
+      </div>
+      <div class="archive-stats">
+        <span style="color:var(--green)">إيداع +${fmt(dep)}</span>
+        <span style="color:var(--red)">سحب -${fmt(wit)}</span>
+        <span style="color:var(--orange)">ديون عليّ: ${fmt(tookRem)}</span>
+        <span style="color:var(--purple)">ديون ليّ: ${fmt(gaveRem)}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function deleteArchive(idx) {
+  showConfirm('هل تريد حذف هذا الشهر المحفوظ؟', '🗑', 'حذف', ()=>{
+    const archive=loadArchive();
+    archive.splice(Number(idx),1);
+    saveArchive(archive);
+    renderArchive();
+  });
+}
+
+function getDebtRemainingStatic(d) {
+  const paid=(d.payments||[]).reduce((s,p)=>s+p.amount,0);
+  return Math.max(0,d.amount-paid);
+}
+
+function viewArchive(i) {
+  const a=loadArchive()[i];
+  if(!a) return;
+  let dep=0,wit=0;
+  a.transactions.forEach(t=>t.type==='deposit'?dep+=t.amount:wit+=t.amount);
+  document.getElementById('archiveViewTitle').textContent='📅 '+a.label;
+  document.getElementById('archiveViewContent').innerHTML=`
+    <div class="report-summary" style="margin-bottom:16px;">
+      <div class="report-card"><div class="report-card-label">الإيداع</div><div class="report-card-value green">${fmt(dep)}</div></div>
+      <div class="report-card"><div class="report-card-label">السحب</div><div class="report-card-value red">${fmt(wit)}</div></div>
+    </div>
+    <div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:10px;">العمليات</div>
+    ${[...a.transactions].reverse().map(t=>{
+      const isD=t.type==='deposit';
+      return `<div class="tx-item">
+        <div class="tx-icon ${t.type}">${isD?'📥':'📤'}</div>
+        <div class="tx-info"><div class="tx-desc">${isD?`إيداع: ${t.sourceName}`:`${t.reason} ← ${t.sourceName}`}</div><div class="tx-meta">${fmtDate(t.date)}</div></div>
+        <div class="tx-amount ${t.type}">${isD?'+':'-'}${fmt(t.amount)}</div>
+      </div>`;
+    }).join('')}
+    ${(a.debts||[]).length>0?`
+    <div style="font-size:13px;font-weight:700;color:var(--text2);margin:16px 0 10px;">المديونيات</div>
+    ${(a.debts||[]).map(d=>{
+      const rem=getDebtRemainingStatic(d);
+      return `<div style="background:var(--surface);border-radius:var(--radius-sm);padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;">
+        <div><div style="font-weight:700;">${d.name}</div><div style="font-size:12px;color:var(--text2);">${d.type==='took'?'عليّ':'ليّ'}</div></div>
+        <div style="text-align:left;"><div style="font-weight:800;color:${d.type==='took'?'var(--orange)':'var(--purple)'};">${fmt(d.amount)} ر.س</div><div style="font-size:12px;color:${rem<=0?'var(--green)':'var(--muted)'};">${rem<=0?'مسدد ✅':'باقي: '+fmt(rem)}</div></div>
+      </div>`;
+    }).join('')}`:''}
+  `;
+  openModal('archiveViewModal');
+}
+
+// ============= NAV =============
+function showPage(p) {
+  ['home','debts','reports','archive'].forEach(x=>{
+    document.getElementById('page-'+x).style.display=x===p?'block':'none';
+    document.getElementById('nav-'+x).classList.toggle('active',x===p);
+  });
+  if(p==='reports') renderReport();
+  if(p==='archive') renderArchive();
+  if(p==='debts') renderDebts();
+}
+
+function setPeriod(p,btn) {
+  currentPeriod=p;
+  document.querySelectorAll('.period-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderReport();
+}
+
+// ============= MODALS =============
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',e=>{ if(e.target===o) closeModal(o.id); });
+});
+
+// ============= DEPOSIT =============
+function openDepositModal() {
+  document.getElementById('depositAmount').value=''; document.getElementById('depositName').value='';
+  document.getElementById('depositAmountErr').textContent=''; document.getElementById('depositNameErr').textContent='';
+  document.getElementById('dStepAmount').style.display='block'; document.getElementById('dStepName').style.display='none';
+  document.getElementById('dStep1').classList.add('active'); document.getElementById('dStep2').classList.remove('active');
+  document.getElementById('depositTitle').textContent='💚 إيداع جديد';
+  openModal('depositModal');
+  setTimeout(()=>document.getElementById('depositAmount').focus(),300);
+}
+function depositStep2() {
+  const val=parseFloat(document.getElementById('depositAmount').value);
+  if(!val||val<=0){ document.getElementById('depositAmountErr').textContent='يرجى إدخال مبلغ صحيح'; return; }
+  document.getElementById('dAmountShow').textContent=fmt(val);
+  document.getElementById('dStepAmount').style.display='none'; document.getElementById('dStepName').style.display='block';
+  document.getElementById('dStep2').classList.add('active');
+  document.getElementById('depositTitle').textContent='اسم المصدر';
+  setTimeout(()=>document.getElementById('depositName').focus(),100);
+}
+function depositBack() {
+  document.getElementById('dStepAmount').style.display='block'; document.getElementById('dStepName').style.display='none';
+  document.getElementById('dStep2').classList.remove('active'); document.getElementById('depositTitle').textContent='💚 إيداع جديد';
+}
+function confirmDeposit() {
+  const amount=parseFloat(document.getElementById('depositAmount').value);
+  const name=document.getElementById('depositName').value.trim();
+  if(!name){ document.getElementById('depositNameErr').textContent='يرجى إدخال اسم المصدر'; return; }
+  let src=state.sources.find(s=>s.name.toLowerCase()===name.toLowerCase());
+  if(!src){ src={id:Date.now()+'',name,totalDeposited:0,balance:0}; state.sources.push(src); }
+  src.totalDeposited+=amount; src.balance+=amount;
+  state.transactions.push({id:Date.now()+''+Math.random(),type:'deposit',amount,sourceName:src.name,sourceId:src.id,reason:'',date:nowISO()});
+  save(); render(); closeModal('depositModal');
+}
+
+// ============= WITHDRAW =============
+function openWithdrawModal() {
+  if(state.sources.length===0){ alert('يجب إضافة إيداع أولاً قبل السحب'); return; }
+  document.getElementById('withdrawAmount').value=''; document.getElementById('withdrawReason').value='';
+  document.getElementById('withdrawAmountErr').textContent=''; document.getElementById('withdrawSourceErr').textContent='';
+  wSelectedSourceId=null;
+  document.getElementById('wStepAmount').style.display='block'; document.getElementById('wStepSource').style.display='none'; document.getElementById('wStepReason').style.display='none';
+  ['wStep1','wStep2','wStep3'].forEach((id,i)=>document.getElementById(id).classList.toggle('active',i===0));
+  document.getElementById('withdrawTitle').textContent='🔴 سحب';
+  openModal('withdrawModal');
+  setTimeout(()=>document.getElementById('withdrawAmount').focus(),300);
+}
+function withdrawStep2() {
+  const val=parseFloat(document.getElementById('withdrawAmount').value);
+  const {balance}=getTotals();
+  if(!val||val<=0){ document.getElementById('withdrawAmountErr').textContent='يرجى إدخال مبلغ صحيح'; return; }
+  if(val>balance){ document.getElementById('withdrawAmountErr').textContent=`الرصيد غير كافٍ (${fmt(balance)} ر.س)`; return; }
+  document.getElementById('wAmountShow').textContent=fmt(val); document.getElementById('wAmountShow2').textContent=fmt(val);
+  const list=document.getElementById('wSourcesList');
+  const available=state.sources.filter(s=>s.balance>0);
+  list.innerHTML=available.length===0?'<div class="no-data">لا توجد مصادر بها رصيد</div>'
+    :available.map(s=>`<div class="source-option" id="srcOpt_${s.id}" onclick="selectSource('${s.id}')">
+        <div class="source-option-name">${s.name}</div><div class="source-option-balance">${fmt(s.balance)} ر.س</div>
+      </div>`).join('');
+  document.getElementById('wStepAmount').style.display='none'; document.getElementById('wStepSource').style.display='block';
+  document.getElementById('wStep2').classList.add('active'); document.getElementById('withdrawTitle').textContent='اختر المصدر';
+}
+function selectSource(id) {
+  wSelectedSourceId=id;
+  document.querySelectorAll('.source-option').forEach(e=>e.classList.remove('selected'));
+  const el=document.getElementById('srcOpt_'+id); if(el) el.classList.add('selected');
+}
+function withdrawStep3() {
+  if(!wSelectedSourceId){ document.getElementById('withdrawSourceErr').textContent='يرجى اختيار مصدر'; return; }
+  const amount=parseFloat(document.getElementById('withdrawAmount').value);
+  const src=state.sources.find(s=>s.id===wSelectedSourceId);
+  if(amount>src.balance){ document.getElementById('withdrawSourceErr').textContent=`رصيد ${src.name} غير كافٍ (${fmt(src.balance)} ر.س)`; return; }
+  document.getElementById('wStepSource').style.display='none'; document.getElementById('wStepReason').style.display='block';
+  document.getElementById('wStep3').classList.add('active'); document.getElementById('withdrawTitle').textContent='سبب السحب';
+  setTimeout(()=>document.getElementById('withdrawReason').focus(),100);
+}
+function withdrawBack1() {
+  document.getElementById('wStepAmount').style.display='block'; document.getElementById('wStepSource').style.display='none';
+  document.getElementById('wStep2').classList.remove('active'); document.getElementById('withdrawTitle').textContent='🔴 سحب';
+}
+function withdrawBack2() {
+  document.getElementById('wStepSource').style.display='block'; document.getElementById('wStepReason').style.display='none';
+  document.getElementById('wStep3').classList.remove('active'); document.getElementById('withdrawTitle').textContent='اختر المصدر';
+}
+function confirmWithdraw() {
+  const reason=document.getElementById('withdrawReason').value.trim()||'أخرى';
+  const amount=parseFloat(document.getElementById('withdrawAmount').value);
+  const src=state.sources.find(s=>s.id===wSelectedSourceId);
+  src.balance-=amount;
+  state.transactions.push({id:Date.now()+''+Math.random(),type:'withdraw',amount,sourceName:src.name,sourceId:src.id,reason,date:nowISO()});
+  save(); render(); closeModal('withdrawModal');
+}
+
+// ============= CUSTOM CONFIRM =============
+let confirmCallback = null;
+function showConfirm(msg, icon, yesLabel, cb) {
+  document.getElementById('confirmMsg').textContent = msg;
+  document.getElementById('confirmIcon').textContent = icon || '🗑';
+  document.getElementById('confirmYes').textContent = yesLabel || 'حذف';
+  confirmCallback = cb;
+  document.getElementById('confirmOverlay').classList.add('open');
+}
+function closeConfirm() {
+  document.getElementById('confirmOverlay').classList.remove('open');
+  confirmCallback = null;
+}
+document.getElementById('confirmYes').onclick = function() {
+  const cb = confirmCallback;
+  closeConfirm();
+  if(cb) cb();
+};
+document.getElementById('confirmOverlay').addEventListener('click', function(e) {
+  if(e.target === this) closeConfirm();
+});
+
+// ============= DELETE =============
+function deleteTransaction(id) {
+  showConfirm('هل تريد حذف هذه العملية؟', '🗑', 'حذف', ()=>{
+    const tx=state.transactions.find(t=>t.id===id); if(!tx) return;
+    const src=state.sources.find(s=>s.id===tx.sourceId);
+    if(src){ if(tx.type==='deposit'){ src.balance-=tx.amount; src.totalDeposited-=tx.amount; if(src.totalDeposited<=0) state.sources=state.sources.filter(s=>s.id!==src.id); } else src.balance+=tx.amount; }
+    state.transactions=state.transactions.filter(t=>t.id!==id);
+    save(); render();
+  });
+}
+function deleteSource(id) {
+  const src=state.sources.find(s=>s.id===id); if(!src) return;
+  const has=state.transactions.some(t=>t.sourceId===id);
+  const msg=has?`حذف "${src.name}" سيحذف جميع عملياته أيضاً`:`هل تريد حذف "${src.name}"؟`;
+  showConfirm(msg, '⚠️', 'حذف', ()=>{
+    state.transactions=state.transactions.filter(t=>t.sourceId!==id);
+    state.sources=state.sources.filter(s=>s.id!==id);
+    save(); render();
+  });
+}
+
+// ============= RESET =============
+function confirmReset() {
+  showConfirm('سيتم حفظ بيانات الشهر الحالي وتصفير البرنامج. هل تريد المتابعة؟', '⚡', 'تأكيد', ()=>{
+    const archive=loadArchive();
+    archive.push({label:currentMonthLabel(), savedAt:nowISO(), sources:JSON.parse(JSON.stringify(state.sources)), transactions:JSON.parse(JSON.stringify(state.transactions)), debts:JSON.parse(JSON.stringify(state.debts))});
+    saveArchive(archive);
+    state={sources:[],transactions:[],debts:[]};
+    save(); render(); showPage('archive');
+  });
+}
+
+// ============= INIT =============
+load(); render();
+</script>
+</body>
+</html>
